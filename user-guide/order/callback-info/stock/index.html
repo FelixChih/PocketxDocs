@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,7 +33,7 @@
       
     
     
-      <link rel="stylesheet" href="../../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../../assets/stylesheets/main.57a0d79d.min.css">
       
       
   
@@ -712,6 +712,17 @@
   <a href="#_3" class="md-nav__link">
     <span class="md-ellipsis">
       
+        分層放行回報
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
+    <span class="md-ellipsis">
+      
         成交回報
       
     </span>
@@ -946,6 +957,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../../release-note/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Note
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -985,6 +1023,17 @@
       
         <li class="md-nav__item">
   <a href="#_3" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分層放行回報
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         成交回報
@@ -1144,7 +1193,21 @@ symbol (string): 符號
 name (string): 商品名稱
 currency (string): 幣別
 </code></pre></div>
-<h2 id="_3">成交回報<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<h2 id="_3">分層放行回報<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
+<p>接收方式見 <a href="../../../callback/">委託回報</a>。<code>stat</code> 為 <code>SRELEASE</code>。</p>
+<div class="highlight"><pre><span></span><code>status (string): {Approved: 已放行, Rejected: 未放行}
+seqNo (string): 申請序號
+code (string): ODR0177
+account.account_id (string): 帳號
+order.sym (string): 商品代碼
+order.price (string): 委託價格
+order.quantity (string): 股數。整股申請時，這裡是張數乘以 1000
+order.action (string): 買賣別
+original_msg (string): 申請時送出的訊息
+msg (string): 放行結果訊息，例如「分層放行已通過」或「主管駁回」
+approved_at (string): 結果時間
+</code></pre></div>
+<h2 id="_4">成交回報<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>...
 </code></pre></div>
 
@@ -1198,10 +1261,10 @@ currency (string): 幣別
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["content.tabs.link", "content.code.copy", "content.code.annotate"], "search": "../../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../../..", "features": ["content.tabs.link", "content.code.copy", "content.code.annotate"], "search": "../../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

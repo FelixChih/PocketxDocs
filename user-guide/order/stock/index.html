@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,7 +33,7 @@
       
     
     
-      <link rel="stylesheet" href="../../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.57a0d79d.min.css">
       
       
   
@@ -658,6 +658,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分層放行
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -988,6 +999,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../release-note/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Note
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1074,6 +1112,17 @@
     <span class="md-ellipsis">
       
         刪單
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        分層放行
       
     </span>
   </a>
@@ -1346,6 +1395,47 @@ ca (binary): the ca of this order
 </div>
 </div>
 </div>
+<h2 id="_8">分層放行<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<p>金額達到分層上限時，先申請放行，等到放行回報成功後，再以同一個商品與委託單下單。申請放行不需要憑證，也不會送出委託。請先登入；登入後的委託訂閱要保持連線，才能收到放行回報。</p>
+<p>Python 請使用 <code>pocketx</code> 0.0.6 以上。C# 請使用 <code>PocketxSDK</code> 1.0.0-dev.54 以上。參數與下單相同：整股的 <code>quantity</code> 是張數，零股是股數。</p>
+<p>申請當下的回應，和稍後的放行回報是兩段。申請成功時，函式回傳「已送出放行申請，等待放行結果」，並帶有 <code>seqNo</code>。未達階層、或對方視為重複送件時，函式會丟出例外，訊息為對方回覆的內容。放行結果稍後以 <code>SRELEASE</code> 送到 <a href="../../callback/">委託回報</a>。<code>Approved</code> 之後，再呼叫原本的下單；下單仍要激活憑證。</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="7:2"><input checked="checked" id="__tabbed_7_1" name="__tabbed_7" type="radio" /><input id="__tabbed_7_2" name="__tabbed_7" type="radio" /><div class="tabbed-labels"><label for="__tabbed_7_1">Python</label><label for="__tabbed_7_2">C#</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="n">contract</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">Contracts</span><span class="o">.</span><span class="n">Stocks</span><span class="p">[</span><span class="s2">"2330"</span><span class="p">]</span>
+<span class="n">order</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">Order</span><span class="p">(</span>
+    <span class="n">price</span><span class="o">=</span><span class="mi">1000</span><span class="p">,</span>
+    <span class="n">quantity</span><span class="o">=</span><span class="mi">55</span><span class="p">,</span>
+    <span class="n">action</span><span class="o">=</span><span class="n">pk</span><span class="o">.</span><span class="n">constant</span><span class="o">.</span><span class="n">Action</span><span class="o">.</span><span class="n">Buy</span><span class="p">,</span>
+    <span class="n">price_type</span><span class="o">=</span><span class="n">pk</span><span class="o">.</span><span class="n">constant</span><span class="o">.</span><span class="n">StockPriceType</span><span class="o">.</span><span class="n">LMT</span><span class="p">,</span>
+    <span class="n">order_type</span><span class="o">=</span><span class="n">pk</span><span class="o">.</span><span class="n">constant</span><span class="o">.</span><span class="n">OrderType</span><span class="o">.</span><span class="n">ROD</span><span class="p">,</span>
+    <span class="n">order_lot</span><span class="o">=</span><span class="n">pk</span><span class="o">.</span><span class="n">constant</span><span class="o">.</span><span class="n">StockOrderLot</span><span class="o">.</span><span class="n">Common</span><span class="p">,</span>
+    <span class="n">account</span><span class="o">=</span><span class="n">api</span><span class="o">.</span><span class="n">stock_account</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">api</span><span class="o">.</span><span class="n">apply_risk_release</span><span class="p">(</span><span class="n">contract</span><span class="p">,</span> <span class="n">order</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"status_"</span><span class="p">][</span><span class="s2">"message"</span><span class="p">])</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="p">[</span><span class="s2">"response_"</span><span class="p">][</span><span class="s2">"seqNo"</span><span class="p">])</span>
+</code></pre></div>
+<p>上面這筆整股 55 張、價格 1000，送出的股數是 55,000。成功時 <code>status_.message</code> 為「已送出放行申請，等待放行結果」。</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="kt">var</span><span class="w"> </span><span class="n">contract</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pocketx</span><span class="p">.</span><span class="n">Contracts</span><span class="p">.</span><span class="n">Stocks</span><span class="p">[</span><span class="s">"TSE"</span><span class="p">][</span><span class="s">"2330"</span><span class="p">];</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">order</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">new</span><span class="w"> </span><span class="n">StockOrder</span><span class="p">()</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="n">price</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w">    </span><span class="n">quantity</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">55</span><span class="p">,</span>
+<span class="w">    </span><span class="n">action</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">Action</span><span class="p">.</span><span class="n">Buy</span><span class="p">,</span>
+<span class="w">    </span><span class="n">price_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StockPriceType</span><span class="p">.</span><span class="n">LMT</span><span class="p">,</span>
+<span class="w">    </span><span class="n">order_type</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">OrderType</span><span class="p">.</span><span class="n">ROD</span><span class="p">,</span>
+<span class="w">    </span><span class="n">order_lot</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">StockOrderLot</span><span class="p">.</span><span class="n">Common</span><span class="p">,</span>
+<span class="w">    </span><span class="n">account</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pocketx</span><span class="p">.</span><span class="n">StockAccount</span><span class="p">,</span>
+<span class="p">};</span>
+<span class="kt">var</span><span class="w"> </span><span class="n">result</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">pocketx</span><span class="p">.</span><span class="n">ApplyRiskRelease</span><span class="p">(</span><span class="n">contract</span><span class="p">,</span><span class="w"> </span><span class="n">order</span><span class="p">);</span>
+</code></pre></div>
+<p>成功時回傳 JSON，<code>status_.message</code> 為「已送出放行申請，等待放行結果」，<code>response_.seqNo</code> 為這次申請序號。失敗時丟出例外，訊息以 <code>ApplyRiskRelease Failed:</code> 開頭。</p>
+</div>
+</div>
+</div>
 
 
 
@@ -1397,10 +1487,10 @@ ca (binary): the ca of this order
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.tabs.link", "content.code.copy", "content.code.annotate"], "search": "../../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../../..", "features": ["content.tabs.link", "content.code.copy", "content.code.annotate"], "search": "../../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>

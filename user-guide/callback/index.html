@@ -25,7 +25,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -33,7 +33,7 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
       
   
@@ -813,6 +813,17 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
+        分層放行回報
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
         成交回報
       
     </span>
@@ -1003,6 +1014,33 @@
   
 
     
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../release-note/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Release Note
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
   </ul>
 </nav>
                   </div>
@@ -1105,6 +1143,17 @@
   <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
+        分層放行回報
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
         成交回報
       
     </span>
@@ -1147,7 +1196,7 @@
 【 委託回報 】
 </code></pre></div>
 <p>改價時 <code>委託價格</code> 為 <code>'36.9'</code>、<code>act</code> 為 <code>'改價'</code>、<code>變更前股數</code> 為 <code>'2000'</code>。改量時 <code>已取消股數</code> 為 <code>'1000'</code>、<code>變更後股數</code> 為 <code>'1000'</code>、<code>act</code> 為 <code>'改量'</code>。刪單時 <code>變更後股數</code> 為 <code>'0'</code>、<code>act</code> 為 <code>'刪單'</code>。</p>
-<p>若回報是 JSON，<code>order_callback</code> 的 <code>stat</code> 為 <code>OrderState.StockOrder</code>（成交為 <code>OrderState.StockDeal</code>），<code>msg</code> 為下面的內容。</p>
+<p>若回報是 JSON，<code>order_callback</code> 的 <code>stat</code> 為 <code>OrderState.StockOrder</code>（成交為 <code>OrderState.StockDeal</code>，分層放行為 <code>OrderState.RiskRelease</code>），<code>msg</code> 為下面的內容。</p>
 </div>
 <div class="tabbed-block">
 <div class="highlight"><pre><span></span><code><span class="k">static</span><span class="w"> </span><span class="k">public</span><span class="w"> </span><span class="k">void</span><span class="w"> </span><span class="nf">MyCallBackFunction</span><span class="p">(</span><span class="n">OrderState</span><span class="w"> </span><span class="n">orderState</span><span class="p">,</span><span class="w"> </span><span class="kt">dynamic</span><span class="w"> </span><span class="n">msg</span><span class="p">)</span>
@@ -1303,7 +1352,57 @@ symbol (string): 符號
 name (string): 商品名稱
 currency (string): 幣別
 </code></pre></div>
-<h2 id="_4">成交回報<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<h2 id="_4">分層放行回報<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
+<p><code>stat</code> 為 <code>SRELEASE</code>。Python 的 <code>stat</code> 是 <code>OrderState.RiskRelease</code>，<code>msg</code> 是下面的內容。C# 的 <code>orderState</code> 是 <code>OrderState.RiskRelease</code>，<code>msg</code> 是整包回報，放行內容在 <code>msg.msg</code>。</p>
+<p><code>status</code> 為 <code>Approved</code> 代表這筆申請已放行，接著請自行用同一個商品與委託單下單。<code>Rejected</code> 代表這筆沒有放行。<code>quantity</code> 是股數。</p>
+<div class="tabbed-set tabbed-alternate" data-tabs="3:2"><input checked="checked" id="__tabbed_3_1" name="__tabbed_3" type="radio" /><input id="__tabbed_3_2" name="__tabbed_3" type="radio" /><div class="tabbed-labels"><label for="__tabbed_3_1">Python</label><label for="__tabbed_3_2">C#</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="n">OrderState</span><span class="o">.</span><span class="n">RiskRelease</span>
+<span class="p">{</span>
+    <span class="s2">"status"</span><span class="p">:</span> <span class="s2">"Approved"</span><span class="p">,</span>
+    <span class="s2">"seqNo"</span><span class="p">:</span> <span class="s2">"304/20261202103720_5c6ae3/apiserver"</span><span class="p">,</span>
+    <span class="s2">"code"</span><span class="p">:</span> <span class="s2">"ODR0177"</span><span class="p">,</span>
+    <span class="s2">"account"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"account_id"</span><span class="p">:</span> <span class="s2">"YOUR_ACCOUNT_ID"</span><span class="p">},</span>
+    <span class="s2">"order"</span><span class="p">:</span> <span class="p">{</span>
+        <span class="s2">"id"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="s2">"sym"</span><span class="p">:</span> <span class="s2">"2330"</span><span class="p">,</span>
+        <span class="s2">"price"</span><span class="p">:</span> <span class="s2">"1000"</span><span class="p">,</span>
+        <span class="s2">"quantity"</span><span class="p">:</span> <span class="s2">"55000"</span><span class="p">,</span>
+        <span class="s2">"action"</span><span class="p">:</span> <span class="s2">"Buy"</span><span class="p">,</span>
+        <span class="s2">"ordno"</span><span class="p">:</span> <span class="s2">""</span><span class="p">,</span>
+        <span class="s2">"custom_field"</span><span class="p">:</span> <span class="s2">""</span>
+    <span class="p">},</span>
+    <span class="s2">"original_msg"</span><span class="p">:</span> <span class="s2">"客戶申請放行"</span><span class="p">,</span>
+    <span class="s2">"msg"</span><span class="p">:</span> <span class="s2">"分層放行已通過"</span><span class="p">,</span>
+    <span class="s2">"approved_at"</span><span class="p">:</span> <span class="s2">"2026-12-02T10:37:21+08:00"</span>
+<span class="p">}</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code>OrderState.RiskRelease - {
+    "stat": "SRELEASE",
+    "msg": {
+        "status": "Approved",
+        "seqNo": "304/20261202103720_5c6ae3/apiserver",
+        "code": "ODR0177",
+        "account": {"account_id": "YOUR_ACCOUNT_ID"},
+        "order": {
+            "sym": "2330",
+            "price": "1000",
+            "quantity": "55000",
+            "action": "Buy"
+        },
+        "original_msg": "客戶申請放行",
+        "msg": "分層放行已通過",
+        "approved_at": "2026-12-02T10:37:21+08:00"
+    }
+}
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="_5">成交回報<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h2>
 <p><code>stat</code> 為 <code>OrderState.StockDeal</code>。欄位格式與委託回報同頁的 C# 範例一併對照；目前頁面上的成交範例仍是佔位內容。</p>
 
 
@@ -1356,10 +1455,10 @@ currency (string): 幣別
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.tabs.link", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.tabs.link", "content.code.copy", "content.code.annotate"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
