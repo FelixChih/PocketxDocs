@@ -277,3 +277,50 @@
     ```C#
     var updatedTrade2 = pocketx.UpdateOrder(trade, price: 0, quantity: 2);
     ```
+
+## 分層放行
+
+金額達到分層上限時，先申請放行，等到放行回報成功後，再以同一個商品與委託單下單。申請放行不需要憑證，也不會送出委託。請先登入；登入後的委託訂閱要保持連線，才能收到放行回報。
+
+Python 請使用 `pocketx` 0.0.6 以上。C# 請使用 `PocketxSDK` 1.0.0-dev.54 以上。參數與下單相同：整股的 `quantity` 是張數，零股是股數。
+
+申請當下的回應，和稍後的放行回報是兩段。申請成功時，函式回傳「已送出放行申請，等待放行結果」，並帶有 `seqNo`。未達階層、或對方視為重複送件時，函式會丟出例外，訊息為對方回覆的內容。放行結果稍後以 `SRELEASE` 送到 [委託回報](../../callback/index.md)。`Approved` 之後，再呼叫原本的下單；下單仍要激活憑證。
+
+=== "Python"
+
+    ```python
+    contract = api.Contracts.Stocks["2330"]
+    order = api.Order(
+        price=1000,
+        quantity=55,
+        action=pk.constant.Action.Buy,
+        price_type=pk.constant.StockPriceType.LMT,
+        order_type=pk.constant.OrderType.ROD,
+        order_lot=pk.constant.StockOrderLot.Common,
+        account=api.stock_account,
+    )
+    result = api.apply_risk_release(contract, order)
+    print(result["status_"]["message"])
+    print(result["response_"]["seqNo"])
+    ```
+
+    上面這筆整股 55 張、價格 1000，送出的股數是 55,000。成功時 `status_.message` 為「已送出放行申請，等待放行結果」。
+
+=== "C#"
+
+    ```C#
+    var contract = pocketx.Contracts.Stocks["TSE"]["2330"];
+    var order = new StockOrder()
+    {
+        price = 1000,
+        quantity = 55,
+        action = Action.Buy,
+        price_type = StockPriceType.LMT,
+        order_type = OrderType.ROD,
+        order_lot = StockOrderLot.Common,
+        account = pocketx.StockAccount,
+    };
+    var result = pocketx.ApplyRiskRelease(contract, order);
+    ```
+
+    成功時回傳 JSON，`status_.message` 為「已送出放行申請，等待放行結果」，`response_.seqNo` 為這次申請序號。失敗時丟出例外，訊息以 `ApplyRiskRelease Failed:` 開頭。

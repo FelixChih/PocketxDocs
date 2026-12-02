@@ -25,7 +25,7 @@
 
     改價時 `委託價格` 為 `'36.9'`、`act` 為 `'改價'`、`變更前股數` 為 `'2000'`。改量時 `已取消股數` 為 `'1000'`、`變更後股數` 為 `'1000'`、`act` 為 `'改量'`。刪單時 `變更後股數` 為 `'0'`、`act` 為 `'刪單'`。
 
-    若回報是 JSON，`order_callback` 的 `stat` 為 `OrderState.StockOrder`（成交為 `OrderState.StockDeal`），`msg` 為下面的內容。
+    若回報是 JSON，`order_callback` 的 `stat` 為 `OrderState.StockOrder`（成交為 `OrderState.StockDeal`，分層放行為 `OrderState.RiskRelease`），`msg` 為下面的內容。
 
 === "C#"
 
@@ -196,6 +196,59 @@ symbol (string): 符號
 name (string): 商品名稱
 currency (string): 幣別
 ```
+
+## 分層放行回報
+
+`stat` 為 `SRELEASE`。Python 的 `stat` 是 `OrderState.RiskRelease`，`msg` 是下面的內容。C# 的 `orderState` 是 `OrderState.RiskRelease`，`msg` 是整包回報，放行內容在 `msg.msg`。
+
+`status` 為 `Approved` 代表這筆申請已放行，接著請自行用同一個商品與委託單下單。`Rejected` 代表這筆沒有放行。`quantity` 是股數。
+
+=== "Python"
+
+    ```python
+    OrderState.RiskRelease
+    {
+        "status": "Approved",
+        "seqNo": "304/20261202103720_5c6ae3/apiserver",
+        "code": "ODR0177",
+        "account": {"account_id": "YOUR_ACCOUNT_ID"},
+        "order": {
+            "id": "",
+            "sym": "2330",
+            "price": "1000",
+            "quantity": "55000",
+            "action": "Buy",
+            "ordno": "",
+            "custom_field": ""
+        },
+        "original_msg": "客戶申請放行",
+        "msg": "分層放行已通過",
+        "approved_at": "2026-12-02T10:37:21+08:00"
+    }
+    ```
+
+=== "C#"
+
+    ```
+    OrderState.RiskRelease - {
+        "stat": "SRELEASE",
+        "msg": {
+            "status": "Approved",
+            "seqNo": "304/20261202103720_5c6ae3/apiserver",
+            "code": "ODR0177",
+            "account": {"account_id": "YOUR_ACCOUNT_ID"},
+            "order": {
+                "sym": "2330",
+                "price": "1000",
+                "quantity": "55000",
+                "action": "Buy"
+            },
+            "original_msg": "客戶申請放行",
+            "msg": "分層放行已通過",
+            "approved_at": "2026-12-02T10:37:21+08:00"
+        }
+    }
+    ```
 
 ## 成交回報
 

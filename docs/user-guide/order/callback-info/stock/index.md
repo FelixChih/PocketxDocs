@@ -147,6 +147,24 @@ name (string): 商品名稱
 currency (string): 幣別
 ```
 
+## 分層放行回報
+
+接收方式見 [委託回報](../../../callback/index.md)。`stat` 為 `SRELEASE`。
+
+```
+status (string): {Approved: 已放行, Rejected: 未放行}
+seqNo (string): 申請序號
+code (string): ODR0177
+account.account_id (string): 帳號
+order.sym (string): 商品代碼
+order.price (string): 委託價格
+order.quantity (string): 股數。整股申請時，這裡是張數乘以 1000
+order.action (string): 買賣別
+original_msg (string): 申請時送出的訊息
+msg (string): 放行結果訊息，例如「分層放行已通過」或「主管駁回」
+approved_at (string): 結果時間
+```
+
 ## 成交回報
 
 ```
