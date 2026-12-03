@@ -667,6 +667,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="分層放行">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        達到分層上限時會收到什麼
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1127,6 +1144,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="分層放行">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        達到分層上限時會收到什麼
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1436,6 +1470,60 @@ ca (binary): the ca of this order
 </div>
 </div>
 </div>
+<h3 id="_9">達到分層上限時會收到什麼<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h3>
+<p><strong>1. 下單被擋下：委託回報 <code>OrderFailed</code></strong></p>
+<p>委託金額超過分層上限時，這筆委託不會成立，客戶會收到 <code>OrderFailed</code> 委託回報：</p>
+<ul>
+<li>Python：<code>stat</code> 為 <code>OrderState.OrderFailed</code>。</li>
+<li>C#：<code>OrderState</code> 為 <code>OrderState.OrderFailed</code>。</li>
+<li><code>msg.operation.op_code</code> 為 <code>Failed</code>，<code>msg.operation.op_msg</code> 為「超過分層負責限制，今日BS累計委託金額」。</li>
+</ul>
+<p><strong>2. 申請放行的回應</strong></p>
+<p>申請放行（<code>apply_risk_release</code> / <code>ApplyRiskRelease</code>）的回應如下：</p>
+<table>
+<thead>
+<tr>
+<th>情況</th>
+<th>回應</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>申請成功</td>
+<td>回傳 <code>status_.message</code> 為「已送出放行申請，等待放行結果」，並有 <code>response_.seqNo</code>。結果稍後以 <code>SRELEASE</code> 回報。</td>
+</tr>
+<tr>
+<td>上游回覆「不需審核」（這筆不需要放行同意）</td>
+<td>丟出例外，訊息為上游回覆的內容。這筆不需要放行，不會有 <code>SRELEASE</code> 回報，不必等待。</td>
+</tr>
+<tr>
+<td>重複送件</td>
+<td>丟出例外，訊息為上游回覆的內容。</td>
+</tr>
+<tr>
+<td>其他錯誤</td>
+<td>丟出例外，訊息包含錯誤說明。</td>
+</tr>
+<tr>
+<td>申請頻率超過上限（每位登入使用者每秒 2 次）</td>
+<td>Python：印出「請求超過流量限制，請稍後再試。」，並回傳 <code>None</code>，不會丟出例外。C#：丟出 <code>ApplyRiskRelease Failed: Too Many Requests</code>。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>3. 放行結果：<code>SRELEASE</code> 回報</strong></p>
+<p>放行結果會以 <code>SRELEASE</code> 送到 <a href="../../callback/">委託回報</a>：</p>
+<ul>
+<li><code>Approved</code>：已放行。請以同一個商品與委託單再下單，下單仍要激活憑證。</li>
+<li><code>Rejected</code>：未放行。這筆委託不會被放行，請勿直接重送下單。</li>
+</ul>
+<p><strong>建議處理流程</strong></p>
+<ol>
+<li>下單收到 <code>OrderFailed</code>，且 <code>op_msg</code> 為分層上限的訊息時，改為申請放行。</li>
+<li>申請成功後，等待 <code>SRELEASE</code> 回報。</li>
+<li>收到 <code>Approved</code> 後，以同一個商品與委託單再下單。</li>
+<li>收到 <code>Rejected</code> 時，不再下這筆委託。</li>
+<li>遇到頻率上限時，請稍候再申請。Python 請檢查 <code>apply_risk_release</code> 的回傳值是否為 <code>None</code>；C# 則會丟出例外。</li>
+</ol>
 
 
 
