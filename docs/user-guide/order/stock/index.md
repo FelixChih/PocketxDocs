@@ -324,3 +324,40 @@ Python 請使用 `pocketx` 0.0.6 以上。C# 請使用 `PocketxSDK` 1.0.0-dev.54
     ```
 
     成功時回傳 JSON，`status_.message` 為「已送出放行申請，等待放行結果」，`response_.seqNo` 為這次申請序號。失敗時丟出例外，訊息以 `ApplyRiskRelease Failed:` 開頭。
+
+### 達到分層上限時會收到什麼
+
+**1. 下單被擋下：委託回報 `OrderFailed`**
+
+委託金額超過分層上限時，這筆委託不會成立，客戶會收到 `OrderFailed` 委託回報：
+
+- Python：`stat` 為 `OrderState.OrderFailed`。
+- C#：`OrderState` 為 `OrderState.OrderFailed`。
+- `msg.operation.op_code` 為 `Failed`，`msg.operation.op_msg` 為「超過分層負責限制，今日BS累計委託金額」。
+
+**2. 申請放行的回應**
+
+申請放行（`apply_risk_release` / `ApplyRiskRelease`）的回應如下：
+
+| 情況 | 回應 |
+|---|---|
+| 申請成功 | 回傳 `status_.message` 為「已送出放行申請，等待放行結果」，並有 `response_.seqNo`。結果稍後以 `SRELEASE` 回報。 |
+| 上游回覆「不需審核」（這筆不需要放行同意） | 丟出例外，訊息為上游回覆的內容。這筆不需要放行，不會有 `SRELEASE` 回報，不必等待。 |
+| 重複送件 | 丟出例外，訊息為上游回覆的內容。 |
+| 其他錯誤 | 丟出例外，訊息包含錯誤說明。 |
+| 申請頻率超過上限（每位登入使用者每秒 2 次） | Python：印出「請求超過流量限制，請稍後再試。」，並回傳 `None`，不會丟出例外。C#：丟出 `ApplyRiskRelease Failed: Too Many Requests`。 |
+
+**3. 放行結果：`SRELEASE` 回報**
+
+放行結果會以 `SRELEASE` 送到 [委託回報](../../callback/index.md)：
+
+- `Approved`：已放行。請以同一個商品與委託單再下單，下單仍要激活憑證。
+- `Rejected`：未放行。這筆委託不會被放行，請勿直接重送下單。
+
+**建議處理流程**
+
+1. 下單收到 `OrderFailed`，且 `op_msg` 為分層上限的訊息時，改為申請放行。
+2. 申請成功後，等待 `SRELEASE` 回報。
+3. 收到 `Approved` 後，以同一個商品與委託單再下單。
+4. 收到 `Rejected` 時，不再下這筆委託。
+5. 遇到頻率上限時，請稍候再申請。Python 請檢查 `apply_risk_release` 的回傳值是否為 `None`；C# 則會丟出例外。
